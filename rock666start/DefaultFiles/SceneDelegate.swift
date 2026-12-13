@@ -55,16 +55,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let thirdNav = makeNav(
             root: HomeViewController(),
-            title: "Home",
-            image: "house",
-            selectedImage: "house.fill"
+            title: "",
+            image: "square.grid.2x2",
+            selectedImage: "square.grid.2x2.fill"
         )
 
         let fourthNav = makeNav(
-            root: SecondTabVC(),
-            title: "AI Quiz",
-            image: "sparkles",
-            selectedImage: "sparkles"
+            root: InstChatListViewController(),
+            title: "",
+            image: "message",
+            selectedImage: "message.fill"
         )
 
         let sixthNav = makeNav(
@@ -80,7 +80,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             secondNav,
             thirdNav,
             fourthNav,
-            fifthNav,
             sixthNav
         ]
 

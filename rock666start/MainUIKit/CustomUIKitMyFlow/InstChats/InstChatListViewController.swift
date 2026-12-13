@@ -12,7 +12,12 @@ class InstChatListViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        title = "My Chats"
+        let titleLabel = UILabel()
+        titleLabel.text = "My Chats"
+        titleLabel.font = .systemFont(ofSize: 17, weight: .semibold)
+        titleLabel.textColor = .label
+        titleLabel.textAlignment = .center
+        navigationItem.titleView = titleLabel
         
         configureTableDisplay()
         configureViewModelObservers()

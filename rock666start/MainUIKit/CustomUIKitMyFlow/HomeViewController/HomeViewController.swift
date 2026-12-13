@@ -7,14 +7,21 @@ enum PathBase {
 
 final class HomeViewController: UIViewController {
 
+    // MARK: - Sections Enum
+
+    private enum Section: Int, CaseIterable {
+        case questBanner = 0
+        case characters = 1
+    }
+
     // MARK: - Categories Enum
-    
+
     private enum CategoryType: Int, CaseIterable {
         case lifelike = 0
         case anime
         case experienced
         case drama
-        
+
         var title: String {
             switch self {
             case .lifelike: return "Lifelike"
@@ -23,7 +30,7 @@ final class HomeViewController: UIViewController {
             case .drama: return "Drama"
             }
         }
-        
+
         ///  ID ботов для каждой категории
         var allowedIDs: Set<Int> {
             switch self {
@@ -37,7 +44,7 @@ final class HomeViewController: UIViewController {
                 return [33]
             }
         }
-        
+
         var allowedIDs2: Set<Int> {
             switch self {
             case .lifelike:
@@ -53,32 +60,36 @@ final class HomeViewController: UIViewController {
     }
 
     // MARK: - Constants
-    
+
     private enum Constants {
         static let hasSeenSwipeHintKey = "hasSeenSwipeHintKey"
         static let hasCompletedOnboardingKey = "hasCompletedOnboardingKey"
     }
 
     // MARK: - Data
-    
+
     private lazy var allRoles: [RoleModel] = getRandomAvatars()
     private var filteredRoles: [RoleModel] = []
     private var storedRightBarButtonItems: [UIBarButtonItem]?
     private var currentCategory: CategoryType = .lifelike
-    
+    private lazy var sizingCell = InstagramFeedCell(frame: .zero)
+    private lazy var sizingBannerCell = ChronosQuestBannerCell(frame: .zero)
+
     // MARK: - UI Elements
-    
+
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .vertical
-        layout.minimumLineSpacing = 0
+        layout.minimumLineSpacing = 8
         layout.minimumInteritemSpacing = 0
-        
+        layout.sectionInset = UIEdgeInsets(top: 8, left: 0, bottom: 24, right: 0)
+
         let cv = UICollectionView(frame: .zero, collectionViewLayout: layout)
         cv.backgroundColor = BasePalitColors.background
-        cv.isPagingEnabled = true
-        cv.showsVerticalScrollIndicator = false
-        cv.contentInsetAdjustmentBehavior = .never
+        cv.isPagingEnabled = false
+        cv.showsVerticalScrollIndicator = true
+        cv.contentInsetAdjustmentBehavior = .automatic
+        cv.register(ChronosQuestBannerCell.self, forCellWithReuseIdentifier: ChronosQuestBannerCell.reuseIdentifier)
         cv.register(InstagramFeedCell.self, forCellWithReuseIdentifier: InstagramFeedCell.reuseIdentifier)
         cv.delegate = self
         cv.dataSource = self
@@ -95,35 +106,33 @@ final class HomeViewController: UIViewController {
         config.image = UIImage(systemName: "chevron.down")
         config.imagePlacement = .trailing
         config.imagePadding = 6
-        
+
         config.contentInsets = NSDirectionalEdgeInsets(
             top: 4,
             leading: 12,
             bottom: 4,
             trailing: 10
         )
-        
+
         let button = UIButton(configuration: config)
         button.showsMenuAsPrimaryAction = true
-        
-        // Запрещаем перенос текста на две строки
+
         button.titleLabel?.numberOfLines = 1
         button.titleLabel?.lineBreakMode = .byTruncatingTail
-        
-        // Задаем жесткий размер: 135 pt хватит даже для "Experienced" с запасом
+
         button.frame = CGRect(x: 0, y: 0, width: 135, height: 32)
         button.snp.makeConstraints { make in
             make.width.equalTo(135)
             make.height.equalTo(32)
         }
-        
+
         return button
     }()
 
     // Ненавязчивая всплывашка с подсказкой
     private let hintToastView: UIView = {
         let view = UIView()
-        view.backgroundColor = BasePalitColors.cardBackground.withAlphaComponent(0.9)
+        view.backgroundColor = BasePalitColors.cardBackground.withAlphaComponent(0.95)
         view.layer.cornerRadius = 20
         view.layer.borderWidth = 1
         view.layer.borderColor = BasePalitColors.primary.cgColor
@@ -131,7 +140,7 @@ final class HomeViewController: UIViewController {
         view.alpha = 0
         return view
     }()
-    
+
     private let hintIconImageView: UIImageView = {
         let iv = UIImageView()
         let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
@@ -140,19 +149,19 @@ final class HomeViewController: UIViewController {
         iv.contentMode = .scaleAspectFit
         return iv
     }()
-    
+
     private let hintLabel: UILabel = {
         let label = UILabel()
-        label.text = "Swipe down to see more"
+        label.text = "Scroll down to see more"
         label.textColor = BasePalitColors.textPrimary
         label.font = .systemFont(ofSize: 14, weight: .semibold)
         return label
     }()
-    
+
     private var hintTopConstraint: Constraint?
 
     // MARK: - Lifecycle
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         filterRoles(for: .lifelike, animated: false)
@@ -160,13 +169,12 @@ final class HomeViewController: UIViewController {
         setupNavigationBar()
         iPadCheck()
     }
-    
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        checkFirstLaunchAndShowOnboarding()
         showHintIfNeeded()
     }
-    
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         collectionView.collectionViewLayout.invalidateLayout()
@@ -174,47 +182,46 @@ final class HomeViewController: UIViewController {
 
     private func getRandomAvatars() -> [RoleModel] {
         let random = Bool.random()
-        //        if random {
         if BackendService.shared.currentData.aiText.isEmpty {
             return RoleModel.mockRoles
         } else if random {
             return RoleModel.mockRoles2
         } else {
-            return RoleModel.mockRoles2 // test it
+            return RoleModel.mockRoles2
         }
     }
-    
+
     // MARK: - UI Setup
-    
+
     private func setupUI() {
         view.backgroundColor = BasePalitColors.background
         view.addSubview(collectionView)
-        
+
         collectionView.snp.makeConstraints { make in
             make.top.bottom.equalTo(view.safeAreaLayoutGuide)
             make.leading.trailing.equalToSuperview()
         }
-        
+
         setupHintToast()
     }
-    
+
     private func setupHintToast() {
         view.addSubview(hintToastView)
         hintToastView.addSubview(hintIconImageView)
         hintToastView.addSubview(hintLabel)
-        
+
         hintToastView.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
             self.hintTopConstraint = make.top.equalTo(view.safeAreaLayoutGuide).offset(-60).constraint
             make.height.equalTo(40)
         }
-        
+
         hintIconImageView.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(16)
             make.centerY.equalToSuperview()
             make.size.equalTo(16)
         }
-        
+
         hintLabel.snp.makeConstraints { make in
             make.leading.equalTo(hintIconImageView.snp.trailing).offset(8)
             make.trailing.equalToSuperview().offset(-16)
@@ -234,10 +241,9 @@ final class HomeViewController: UIViewController {
                 self?.filterRoles(for: category, animated: true)
             }
         }
-        
+
         categoryMenuButton.menu = UIMenu(title: "Select Category", children: actions)
-        
-        // Обновляем текст, сохраняя конфигурацию
+
         var config = categoryMenuButton.configuration
         var attributedTitle = AttributedString(currentCategory.title)
         attributedTitle.font = .systemFont(ofSize: 13, weight: .bold)
@@ -249,12 +255,12 @@ final class HomeViewController: UIViewController {
         currentCategory = category
         let targetIDs = BackendService.shared.currentData.aiText.isEmpty ? category.allowedIDs : category.allowedIDs2
         filteredRoles = allRoles.filter { targetIDs.contains($0.id) }
-        
+
         updateCategoryMenu()
         collectionView.reloadData()
-        
+
         if !filteredRoles.isEmpty {
-            collectionView.scrollToItem(at: IndexPath(row: 0, section: 0), at: .top, animated: animated)
+            collectionView.scrollToItem(at: IndexPath(row: 0, section: Section.questBanner.rawValue), at: .top, animated: animated)
         }
     }
 
@@ -262,31 +268,31 @@ final class HomeViewController: UIViewController {
 
     private func checkFirstLaunchAndShowOnboarding() {
         guard !UserDefaults.standard.bool(forKey: Constants.hasCompletedOnboardingKey) else { return }
-        
+
         let onboardingVC = OnboardingVC()
         onboardingVC.modalPresentationStyle = .fullScreen
         onboardingVC.isModalInPresentation = true
-        
+
         onboardingVC.onbordingFinishedHandler = {
             onboardingVC.dismiss(animated: true)
             UserDefaults.standard.set(true, forKey: Constants.hasCompletedOnboardingKey)
         }
-        
+
         present(onboardingVC, animated: false)
     }
 
     private func presentPaywall() {
         setNavigationBarButtonsHidden(true)
-        
+
         let paywallView = PaywallView()
         paywallView.vc = self
-        
+
         paywallView.onPaywallClosedHandler = { [weak self] in
             guard let self = self else { return }
             self.setNavigationBarButtonsHidden(false)
             paywallView.removeFromSuperview()
         }
-        
+
         view.addSubview(paywallView)
 
         paywallView.snp.remakeConstraints { make in
@@ -295,23 +301,22 @@ final class HomeViewController: UIViewController {
     }
 
     // MARK: - Hint Logic
-    
+
     private func showHintIfNeeded() {
-        guard UserDefaults.standard.bool(forKey: Constants.hasCompletedOnboardingKey) else { return }
         guard !UserDefaults.standard.bool(forKey: Constants.hasSeenSwipeHintKey) else { return }
-        
+
         hintTopConstraint?.update(offset: 16)
         UIView.animate(withDuration: 0.6, delay: 0.3, usingSpringWithDamping: 0.7, initialSpringVelocity: 0.5, options: .curveEaseOut) {
             self.hintToastView.alpha = 1.0
             self.view.layoutIfNeeded()
         }
     }
-    
+
     private func dismissHint() {
         guard hintToastView.alpha > 0 else { return }
-        
+
         UserDefaults.standard.set(true, forKey: Constants.hasSeenSwipeHintKey)
-        
+
         hintTopConstraint?.update(offset: -60)
         UIView.animate(withDuration: 0.4, animations: {
             self.hintToastView.alpha = 0.0
@@ -322,36 +327,14 @@ final class HomeViewController: UIViewController {
     // MARK: - Navigation Bar Setup
 
     private func setupNavigationBar() {
-        let chatImage = UIImage(systemName: "bubble.right")
-        let settingsImage = UIImage(systemName: "line.3.horizontal")
-        
-        // Контейнер гарантирует, что NavigationBar не сожмет кнопку
         let categoryContainer = UIView(frame: CGRect(x: 0, y: 0, width: 135, height: 32))
         categoryContainer.addSubview(categoryMenuButton)
         categoryMenuButton.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
-        
+
         let categoryItem = UIBarButtonItem(customView: categoryContainer)
-        
-        let chatButton = UIBarButtonItem(
-            image: chatImage,
-            style: .plain,
-            target: self,
-            action: #selector(didTapChatButton)
-        )
-        
-        let settingsButton = UIBarButtonItem(
-            image: settingsImage,
-            style: .plain,
-            target: self,
-            action: #selector(didTapSettingsButton)
-        )
-        
-        chatButton.tintColor = BasePalitColors.textPrimary
-        settingsButton.tintColor = BasePalitColors.textPrimary
-        
-        let buttons = [settingsButton, chatButton, categoryItem]
+        let buttons = [categoryItem]
         storedRightBarButtonItems = buttons
         navigationItem.rightBarButtonItems = buttons
     }
@@ -378,19 +361,19 @@ final class HomeViewController: UIViewController {
         let settingsVC = SettingsVC()
         navigationController?.pushViewController(settingsVC, animated: true)
     }
-    
+
     // MARK: - iPad Helpers
-    
+
     private func iPadCheck() {
         guard view.isIPad() else { return }
-        
+
         hintLabel.font = .systemFont(ofSize: 18, weight: .semibold)
         hintToastView.layer.cornerRadius = 24
-        
+
         hintToastView.snp.updateConstraints { make in
             make.height.equalTo(48)
         }
-        
+
         collectionView.reloadData()
     }
 }
@@ -398,45 +381,104 @@ final class HomeViewController: UIViewController {
 // MARK: - UICollectionViewDataSource & UICollectionViewDelegate
 
 extension HomeViewController: UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout {
-    
-    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return filteredRoles.count
-    }
-    
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        guard let cell = collectionView.dequeueReusableCell(
-            withReuseIdentifier: InstagramFeedCell.reuseIdentifier,
-            for: indexPath
-        ) as? InstagramFeedCell else {
-            return UICollectionViewCell()
-        }
-        
-        let role = filteredRoles[indexPath.row]
-        cell.configure(with: role)
-        
-        if view.isIPad() {
-            cell.adaptForIPad()
-        }
-        
-        return cell
-    }
-    
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let safeAreaHeight = view.safeAreaLayoutGuide.layoutFrame.height
-        return CGSize(width: collectionView.bounds.width, height: safeAreaHeight)
+
+    func numberOfSections(in collectionView: UICollectionView) -> Int {
+        return Section.allCases.count
     }
 
-    // MARK: - UIScrollViewDelegate (Детект свайпа для скрытия подсказки)
-    
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        guard let sectionType = Section(rawValue: section) else { return 0 }
+        switch sectionType {
+        case .questBanner:
+            return 1
+        case .characters:
+            return filteredRoles.count
+        }
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        guard let sectionType = Section(rawValue: indexPath.section) else {
+            return UICollectionViewCell()
+        }
+
+        switch sectionType {
+        case .questBanner:
+            guard let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: ChronosQuestBannerCell.reuseIdentifier,
+                for: indexPath
+            ) as? ChronosQuestBannerCell else {
+                return UICollectionViewCell()
+            }
+            if view.isIPad() {
+                cell.adaptForIPad()
+            }
+            return cell
+
+        case .characters:
+            guard let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: InstagramFeedCell.reuseIdentifier,
+                for: indexPath
+            ) as? InstagramFeedCell else {
+                return UICollectionViewCell()
+            }
+
+            let role = filteredRoles[indexPath.row]
+            cell.configure(with: role)
+
+            if view.isIPad() {
+                cell.adaptForIPad()
+            }
+
+            return cell
+        }
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        let width = collectionView.bounds.width
+        guard width > 0, let sectionType = Section(rawValue: indexPath.section) else {
+            return CGSize(width: max(width, 1), height: 200)
+        }
+
+        switch sectionType {
+        case .questBanner:
+            sizingBannerCell.frame = CGRect(x: 0, y: 0, width: width, height: 200)
+            if view.isIPad() {
+                sizingBannerCell.adaptForIPad()
+            }
+            let height = sizingBannerCell.calculatedHeight(for: width)
+            return CGSize(width: width, height: height)
+
+        case .characters:
+            let role = filteredRoles[indexPath.row]
+            sizingCell.frame = CGRect(x: 0, y: 0, width: width, height: 800)
+            if view.isIPad() {
+                sizingCell.adaptForIPad()
+            }
+            sizingCell.configure(with: role)
+            let height = sizingCell.calculatedHeight(for: width)
+            return CGSize(width: width, height: height)
+        }
+    }
+
+    // MARK: - UIScrollViewDelegate
+
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         dismissHint()
     }
 
     // MARK: - Action on Tap
-    
+
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         dismissHint()
-        
+
+        guard let sectionType = Section(rawValue: indexPath.section), sectionType == .characters else {
+            return
+        }
+
         let role = filteredRoles[indexPath.row]
         var selectedAssistant = CharactersUseCase().getAllConfigs().first(where: { $0.authorIcon == role.image })
 
@@ -452,11 +494,14 @@ extension HomeViewController: UICollectionViewDataSource, UICollectionViewDelega
                 CharactersUseCase().addConfig(selectedAssistant)
             }
             CharactersChatUseCase().addMessage(
-                ChatRockStarDataModel(authoreRole: "bot", theMessage: BackendService.shared.currentData.aiText.isEmpty ? role.greetingMessage : role.greetingMessage2),
+                ChatRockStarDataModel(
+                    authoreRole: "bot",
+                    theMessage: BackendService.shared.currentData.aiText.isEmpty ? role.greetingMessage : role.greetingMessage2
+                ),
                 assistantId: selectedAssistantID
             )
         }
-        
+
         MyGovnoSingltone.shared.selectedAICompanion = selectedAssistant
         MyGovnoSingltone.shared.currentMessageFirst = true
 
@@ -464,5 +509,119 @@ extension HomeViewController: UICollectionViewDataSource, UICollectionViewDelega
         aiChatViewController.modalPresentationStyle = .fullScreen
         aiChatViewController.isModalInPresentation = true
         present(aiChatViewController, animated: false)
+    }
+}
+
+// MARK: - Chronos Quest Banner Cell
+
+final class ChronosQuestBannerCell: UICollectionViewCell {
+
+    static let reuseIdentifier = "ChronosQuestBannerCell"
+
+    private let cardView: UIView = {
+        let view = UIView()
+        view.backgroundColor = BasePalitColors.cardBackground
+        view.layer.cornerRadius = 20
+        view.layer.borderWidth = 1
+        view.layer.borderColor = BasePalitColors.separator.cgColor
+        return view
+    }()
+
+    private let badgeView: UIView = {
+        let view = UIView()
+        view.backgroundColor = BasePalitColors.selectedOption
+        view.layer.cornerRadius = 10
+        return view
+    }()
+
+    private let badgeLabel: UILabel = {
+        let label = UILabel()
+        label.text = "CHRONOS QUEST"
+        label.textColor = BasePalitColors.link
+        label.font = .systemFont(ofSize: 11, weight: .bold)
+        return label
+    }()
+
+    private let titleLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Allies & Rivals Along the Path"
+        label.textColor = BasePalitColors.textPrimary
+        label.font = .systemFont(ofSize: 18, weight: .bold)
+        label.numberOfLines = 0
+        return label
+    }()
+
+    private let subtitleLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Here you can talk with characters you have met or will meet along Chronos's quest against the dark sorcerer."
+        label.textColor = BasePalitColors.textSecondary
+        label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.numberOfLines = 0
+        return label
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupViews()
+        setupConstraints()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupViews() {
+        contentView.backgroundColor = .clear
+        contentView.addSubview(cardView)
+
+        cardView.addSubview(badgeView)
+        badgeView.addSubview(badgeLabel)
+        cardView.addSubview(titleLabel)
+        cardView.addSubview(subtitleLabel)
+    }
+
+    private func setupConstraints() {
+        cardView.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(4)
+            make.bottom.equalToSuperview().offset(-4)
+            make.leading.equalToSuperview().offset(16)
+            make.trailing.equalToSuperview().offset(-16)
+        }
+
+        badgeView.snp.makeConstraints { make in
+            make.top.leading.equalToSuperview().offset(14)
+        }
+
+        badgeLabel.snp.makeConstraints { make in
+            make.top.bottom.equalToSuperview().inset(4)
+            make.leading.trailing.equalToSuperview().inset(8)
+        }
+
+        titleLabel.snp.makeConstraints { make in
+            make.top.equalTo(badgeView.snp.bottom).offset(8)
+            make.leading.trailing.equalToSuperview().inset(14)
+        }
+
+        subtitleLabel.snp.makeConstraints { make in
+            make.top.equalTo(titleLabel.snp.bottom).offset(6)
+            make.leading.trailing.equalToSuperview().inset(14)
+            make.bottom.equalToSuperview().offset(-14)
+        }
+    }
+
+    func adaptForIPad() {
+        badgeLabel.font = .systemFont(ofSize: 13, weight: .bold)
+        titleLabel.font = .systemFont(ofSize: 22, weight: .bold)
+        subtitleLabel.font = .systemFont(ofSize: 17, weight: .regular)
+    }
+
+    func calculatedHeight(for totalWidth: CGFloat) -> CGFloat {
+        layoutIfNeeded()
+        let size = cardView.systemLayoutSizeFitting(
+            CGSize(width: max(totalWidth - 32, 1), height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        return size.height + 8
     }
 }

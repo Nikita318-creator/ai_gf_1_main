@@ -1055,7 +1055,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = rock666start/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Chronos Quest";
+				INFOPLIST_KEY_CFBundleDisplayName = "Alex’s Quest";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This app requires microphone access so you can record audio and use voice commands.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to select and save photos";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "We need access to your microphone to hear your voice messages";
@@ -1095,7 +1095,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = rock666start/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Chronos Quest";
+				INFOPLIST_KEY_CFBundleDisplayName = "Alex’s Quest";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This app requires microphone access so you can record audio and use voice commands.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to select and save photos";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "We need access to your microphone to hear your voice messages";
