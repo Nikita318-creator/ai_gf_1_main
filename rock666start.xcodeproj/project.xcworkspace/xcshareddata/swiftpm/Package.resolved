@@ -1,5 +1,5 @@
 {
-  "originHash" : "573525a9fe013da63bcd956c30f5f7d1a17b611975c3109d5620001da1c437dd",
+  "originHash" : "d3e307e220939e2a842ccbca4785f06ec950e6b7fe266e2a4d147b095b6cd2e6",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -130,19 +130,18 @@
     {
       "identity" : "realm-core",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/realm/realm-core.git",
+      "location" : "https://github.com/fruitcoder/realm-core.git",
       "state" : {
-        "revision" : "cccb3ca9e26ec452a29f2f0d4050d1e38b8a3d43",
-        "version" : "14.14.0"
+        "revision" : "bd17f8a0f0803db816701b558e25a31fa37f1b6e",
+        "version" : "20.1.5"
       }
     },
     {
       "identity" : "realm-swift",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/realm/realm-swift.git",
+      "location" : "https://github.com/fruitcoder/realm-swift",
       "state" : {
-        "branch" : "master",
-        "revision" : "712c52af6ae1aaca9aec83f1a14f4e5d48e3a24c"
+        "revision" : "dc01270ec79aa9f51dd37fe34e9da030a117170a"
       }
     },
     {
