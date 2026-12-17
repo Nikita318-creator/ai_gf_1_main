@@ -64,6 +64,7 @@
 		1022E15E305E223B005013BB /* BasePalitColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1022E15D305E223A005013BB /* BasePalitColors.swift */; };
 		10335FC62DF2685C0075D699 /* CharactersChatUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10335FC52DF268510075D699 /* CharactersChatUseCase.swift */; };
 		1035A63F30CE338800F1F11E /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 1035A63E30CE338800F1F11E /* RealmSwift */; };
+		1035A97030D4031000F1F11E /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 1035A63E30CE338800F1F11E /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		1035BD882E5919260053486C /* PhotoBlureOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1035BD872E5919250053486C /* PhotoBlureOverlay.swift */; };
 		104EB0A72EC764FD00826D1E /* AgentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104EB0A62EC764FD00826D1E /* AgentService.swift */; };
 		10531AFF2EF358DD003063AA /* MyPlayerVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10531AFE2EF358DC003063AA /* MyPlayerVC.swift */; };
@@ -149,6 +150,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				1035A97030D4031000F1F11E /* RealmSwift in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1051,7 +1053,7 @@
 				CODE_SIGN_ENTITLEMENTS = rock666start/rock666start.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = rock666start/Info.plist;
@@ -1091,7 +1093,7 @@
 				CODE_SIGN_ENTITLEMENTS = rock666start/rock666start.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = rock666start/Info.plist;
