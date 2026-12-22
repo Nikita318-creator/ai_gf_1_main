@@ -111,6 +111,6 @@ class ActionMenuPopupView: UIView {
         onAudioToggled?(sender.isOn)
     }
     
-    func toggleClipButton() { clipButton.isHidden = true }
-    func togglePicButton() { picButton.isHidden = true }
+    func toggleClipButton() { clipButton.isHidden = !MyGovnoSingltone.shared.hasAIText }
+    func togglePicButton() { picButton.isHidden = !MyGovnoSingltone.shared.hasAIText }
 }

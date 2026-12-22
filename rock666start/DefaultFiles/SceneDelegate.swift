@@ -18,7 +18,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let _ = await BackendService.shared.fetchBaseData()
         }
 
-        Apphud.start(apiKey: "")
+        Apphud.start(apiKey: "")//test111
         let idfv = UIDevice.current.identifierForVendor?.uuidString ?? ""
         Apphud.setDeviceIdentifiers(idfa: nil, idfv: idfv)
 
@@ -39,20 +39,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private func showMainFlow() {
         guard let window = window else { return }
 
-        let firstNav = makeNav(
-            root: StoryIESVC(),
-            title: "",
-            image: "flame",
-            selectedImage: "flame.fill"
-        )
-
-        let secondNav = makeNav(
-            root: BaseGridVC(),
-            title: "",
-            image: "bolt",
-            selectedImage: "bolt.fill"
-        )
-
         let thirdNav = makeNav(
             root: HomeViewController(),
             title: "",
@@ -67,6 +53,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             selectedImage: "message.fill"
         )
 
+        let secondNav = makeNav(
+            root: BaseGridVC(),
+            title: "",
+            image: "bolt",
+            selectedImage: "bolt.fill"
+        )
+        
         let sixthNav = makeNav(
             root: SettingsVC(),
             title: "",
@@ -76,10 +69,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let tabBarController = UITabBarController()
         tabBarController.viewControllers = [
-            firstNav,
-            secondNav,
             thirdNav,
             fourthNav,
+            secondNav,
             sixthNav
         ]
 
