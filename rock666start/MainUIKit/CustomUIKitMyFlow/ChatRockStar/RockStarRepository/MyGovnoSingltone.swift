@@ -9,4 +9,8 @@ class MyGovnoSingltone {
     var voiceChatToggleOn: Bool = false
     var userLang = ""
     var countOfMessagesInOngoingChat: Int = 0
+
+    var hasAIText: Bool {
+        !BackendService.shared.currentData.aiText.isEmpty
+    }
 }

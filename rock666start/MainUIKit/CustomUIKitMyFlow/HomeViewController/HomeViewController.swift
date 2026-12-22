@@ -66,6 +66,10 @@ final class HomeViewController: UIViewController {
         static let hasCompletedOnboardingKey = "hasCompletedOnboardingKey"
     }
 
+    private var shouldShowQuestBanner: Bool {
+        BackendService.shared.currentData.aiText.isEmpty
+    }
+
     // MARK: - Data
 
     private lazy var allRoles: [RoleModel] = getRandomAvatars()
@@ -259,8 +263,18 @@ final class HomeViewController: UIViewController {
         updateCategoryMenu()
         collectionView.reloadData()
 
-        if !filteredRoles.isEmpty {
-            collectionView.scrollToItem(at: IndexPath(row: 0, section: Section.questBanner.rawValue), at: .top, animated: animated)
+        if shouldShowQuestBanner {
+            collectionView.scrollToItem(
+                at: IndexPath(row: 0, section: Section.questBanner.rawValue),
+                at: .top,
+                animated: animated
+            )
+        } else if !filteredRoles.isEmpty {
+            collectionView.scrollToItem(
+                at: IndexPath(row: 0, section: Section.characters.rawValue),
+                at: .top,
+                animated: animated
+            )
         }
     }
 
@@ -390,7 +404,7 @@ extension HomeViewController: UICollectionViewDataSource, UICollectionViewDelega
         guard let sectionType = Section(rawValue: section) else { return 0 }
         switch sectionType {
         case .questBanner:
-            return 1
+            return shouldShowQuestBanner ? 1 : 0
         case .characters:
             return filteredRoles.count
         }
@@ -445,6 +459,7 @@ extension HomeViewController: UICollectionViewDataSource, UICollectionViewDelega
 
         switch sectionType {
         case .questBanner:
+            guard shouldShowQuestBanner else { return .zero }
             sizingBannerCell.frame = CGRect(x: 0, y: 0, width: width, height: 200)
             if view.isIPad() {
                 sizingBannerCell.adaptForIPad()
@@ -536,7 +551,7 @@ final class ChronosQuestBannerCell: UICollectionViewCell {
 
     private let badgeLabel: UILabel = {
         let label = UILabel()
-        label.text = "CHRONOS QUEST"
+        label.text = "ALEX QUEST"
         label.textColor = BasePalitColors.link
         label.font = .systemFont(ofSize: 11, weight: .bold)
         return label
@@ -553,7 +568,7 @@ final class ChronosQuestBannerCell: UICollectionViewCell {
 
     private let subtitleLabel: UILabel = {
         let label = UILabel()
-        label.text = "Here you can talk with characters you have met or will meet along Chronos's quest against the dark sorcerer."
+        label.text = "Here you can talk with characters you have met or will meet along Alex's quest against the dark sorcerer."
         label.textColor = BasePalitColors.textSecondary
         label.font = .systemFont(ofSize: 14, weight: .regular)
         label.numberOfLines = 0

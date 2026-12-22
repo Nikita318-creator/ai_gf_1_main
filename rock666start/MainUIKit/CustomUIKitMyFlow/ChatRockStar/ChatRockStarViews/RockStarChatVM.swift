@@ -57,24 +57,24 @@ final class RockStarChatVM {
             .joined(separator: "\n")) + "\nAnd now I'm asking: "
         
         let photoNoticeInstruction: String
-        if historicalContext.contains("[photo]") && MyGovnoSingltone.shared.selectedAICompanion?.authorIcon.contains("icon26") != true {
+        if historicalContext.contains("[photo]") && MyGovnoSingltone.shared.selectedAICompanion?.authorIcon.contains("icon126") != true {
             photoNoticeInstruction = " If the user complains that the photo doesn’t match what he asked for, your task is to explain that this photo comes from your gallery, which you took earlier, and reassure them that next time you’ll find a more suitable photo. If the user likes the photo or doesn’t comment on it at all, simply ignore this instruction! "
         } else {
             photoNoticeInstruction = ""
         }
                     
         let appendedPromptRules = photoNoticeInstruction + "your answer must be written strictly in the language that is using by user and corresponds to the code: '\(MyGovnoSingltone.shared.userLang)'" + " Here is the user's question: "
-        
+
         if BackendService.shared.currentData.aiText.isEmpty, let iconID = MyGovnoSingltone.shared.selectedAICompanion?.authorIcon.integerValue {
             repository.baseTextToAI = RoleModel.makeSystemPrompt(for: iconID)
         } else {
-            if MyGovnoSingltone.shared.selectedAICompanion?.authorIcon.contains("icon26") == true {
+            if MyGovnoSingltone.shared.selectedAICompanion?.authorIcon.contains("icon126") == true {
                 repository.baseTextToAI = BackendService.shared.currentData.aiTextE + appendedPromptRules
             } else if let assetKey = MyGovnoSingltone.shared.selectedAICompanion?.authorIcon,
-                      (21...25).contains(where: { assetKey.contains("icon\($0)") }) {
+                      (121...125).contains(where: { assetKey.contains("icon\($0)") }) {
                 repository.baseTextToAI = BackendService.shared.currentData.aiTextM + appendedPromptRules
             } else if let assetKey = MyGovnoSingltone.shared.selectedAICompanion?.authorIcon,
-                      (11...20).contains(where: { assetKey.contains("icon\($0)") }) {
+                      (111...120).contains(where: { assetKey.contains("icon\($0)") }) {
                 repository.baseTextToAI = BackendService.shared.currentData.aiTextA + appendedPromptRules
             } else {
                 repository.baseTextToAI = BackendService.shared.currentData.aiText + appendedPromptRules

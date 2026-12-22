@@ -35,7 +35,7 @@ class RockStarChat: UIView {
         attachDismissGesture()
         iPadCheck()
         
-        if let avatarIdentifier = MyGovnoSingltone.shared.selectedAICompanion?.authorIcon, (21...26).map({ "icon\($0)" }).contains(avatarIdentifier) {
+        if let avatarIdentifier = MyGovnoSingltone.shared.selectedAICompanion?.authorIcon, (121...126).map({ "icon\($0)" }).contains(avatarIdentifier) {
             inputTextView.toggleClipButton()
             if BackendService.shared.currentData.aiText.isEmpty {
                 inputTextView.togglePicButton()

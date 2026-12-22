@@ -7,10 +7,15 @@ final class DefaultMediaAssetResolver: MediaAssetResolving {
     func resolvePhotoIdentifier(for avatarName: String, rawContent: String) async -> String {
         guard rawContent.contains("[photo]") else { return "" }
         
-        if avatarName.hasPrefix("icon"),
-           let parsedNumberComponent = avatarName.components(separatedBy: "icon").last,
-           let parsedAvatarNumericID = Int(parsedNumberComponent) {
-            return await BasePicksUseCase.shared.getRandomPhoto(for: parsedAvatarNumericID)
+        if avatarName.hasPrefix("icon") {
+            let numberPart = avatarName.dropFirst("icon".count)
+            if let parsedAvatarNumericID = Int(numberPart) {
+                let normalizedID = (101...126).contains(parsedAvatarNumericID)
+                    ? parsedAvatarNumericID - 100
+                    : parsedAvatarNumericID
+                
+                return await BasePicksUseCase.shared.getRandomPhoto(for: normalizedID)
+            }
         }
         
         return ""
