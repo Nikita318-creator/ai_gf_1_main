@@ -5,11 +5,13 @@ import Network
 final class BackendService {
     static let shared = BackendService()
     
-    // Ссылка на Realtime Database
     private let ref = Database.database().reference()
     private let cacheKey = "cached_base_data_model"
     private let monitor = NWPathMonitor()
     private var isConnectedToNetwork: Bool = true
+
+    /// Флаг готовности базовых данных после попытки загрузки (включая кэш/fallback)
+    private(set) var isBaseDataReady: Bool = false
 
     // Default fallback values
     var currentData: BaseDataModel = .default
@@ -28,6 +30,9 @@ final class BackendService {
 
     /// Главная функция получения данных
     func fetchBaseData() async -> BaseDataModel {
+        isBaseDataReady = false
+        defer { isBaseDataReady = true }
+
         // 1. Сразу проверяем и подтягиваем кэш
         if let cachedData = loadFromCache() {
             self.currentData = cachedData
@@ -39,18 +44,15 @@ final class BackendService {
             do {
                 let freshData = try await fetchFromRealtimeDatabase()
                 
-                // Если пришел флаг сброса (reset/force update)
                 if freshData.isExpectReset {
                     print("⚠️ [BackendService] Получен isExpectReset = true. Обновляем данные.")
                     saveToCache(freshData)
                     self.currentData = freshData
                     return freshData
                 } else {
-                    // Если сброс не нужен — сохраняем поведение (оставляем текущие данные/кэш)
                     print("ℹ️ [BackendService] isExpectReset = false, оставляем текущий кэш.")
                     return self.currentData
                 }
-                
             } catch {
                 print("⚠️ [BackendService] Ошибка загрузки с RTDB: \(error.localizedDescription)")
             }
@@ -58,14 +60,10 @@ final class BackendService {
             print("⚠️ [BackendService] Нет подключения к интернету.")
         }
 
-        // 3. Fallback: если кэша не было вообще и сеть упала — возвращаем default
         return self.currentData
     }
 
-    // MARK: - Firebase Realtime Database Fetching
-
     private func fetchFromRealtimeDatabase() async throws -> BaseDataModel {
-        // Укажи свой путь в RTDB (например, root -> config -> baseData)
         let snapshot = try await ref.child("config").child("myData1").getData()
         
         guard snapshot.exists(), let dict = snapshot.value as? [String: Any] else {
@@ -76,14 +74,9 @@ final class BackendService {
             )
         }
         
-        // Преобразуем Dictionary из RTDB в Data для работы Decodable
         let jsonData = try JSONSerialization.data(withJSONObject: dict, options: [])
-        let model = try JSONDecoder().decode(BaseDataModel.self, from: jsonData)
-        
-        return model
+        return try JSONDecoder().decode(BaseDataModel.self, from: jsonData)
     }
-
-    // MARK: - Cache Handling (UserDefaults)
 
     private func saveToCache(_ model: BaseDataModel) {
         guard let encoded = try? JSONEncoder().encode(model) else { return }

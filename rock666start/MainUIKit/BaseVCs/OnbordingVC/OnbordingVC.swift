@@ -11,21 +11,43 @@ final class OnboardingVC: UIViewController {
 
     var onbordingFinishedHandler: (() -> Void)?
 
-    private let walkthroughItems: [OnbordModel] = [
+    private var walkthroughItems: [OnbordModel] {
+        return !BackendService.shared.currentData.aiText.isEmpty ? walkthroughItems2 : walkthroughItems1
+    }
+    
+    private let walkthroughItems2: [OnbordModel] = [
+        OnbordModel(
+            imageName: "icon102",
+            title: "Your AI Girlfriend",
+            subtitle: "Meet someone who remembers your moods, checks in on your day, and is always ready to talk."
+        ),
+        OnbordModel(
+            imageName: "icon119",
+            title: "Voice Notes & Photos",
+            subtitle: "Hear her voice, share candid moments, and keep late-night chats feeling effortless and real."
+        ),
+        OnbordModel(
+            imageName: "icon126",
+            title: "Real Chemistry",
+            subtitle: "Shape her vibe, play out romantic scenes, or unwind with playful banter tailored to your taste."
+        )
+    ]
+
+    private let walkthroughItems1: [OnbordModel] = [
         OnbordModel(
             imageName: "openning",
-            title: "Your Ultimate Companion",
-            subtitle: "Experience hyper-realistic conversations with unique AI personalities who are always by your side."
+            title: "Meet Mystic Characters",
+            subtitle: "Step into atmospheric worlds and chat with unique AI personas inspired by folklore, magic, and fantasy."
         ),
         OnbordModel(
             imageName: "icon27",
-            title: "Vivid Media & Voice",
-            subtitle: "Engage in lifelike, meaningful conversations with voice chats—speak directly and listen to your AI companions respond."
+            title: "Voices From Beyond",
+            subtitle: "Listen to expressive character voices and trade immersive audio stories anytime inspiration strikes."
         ),
         OnbordModel(
             imageName: "icon1",
-            title: "Deep Connection",
-            subtitle: "Discuss any topic on your mind. Choose companions for every life situation—from getting style and haircut advice to casual friendly chats."
+            title: "Shape Your Own Lore",
+            subtitle: "Unravel hidden secrets, explore branching plots, and co-create unforgettable tales at your own pace."
         )
     ]
 

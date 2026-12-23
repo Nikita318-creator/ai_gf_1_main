@@ -1,7 +1,11 @@
 import UIKit
 import ApphudSDK
 
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+
+    private enum StorageKeys {
+        static let hasCompletedOnboarding = "has_completed_onboarding"
+    }
 
     var window: UIWindow?
 
@@ -18,22 +22,50 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let _ = await BackendService.shared.fetchBaseData()
         }
 
-        Apphud.start(apiKey: "")//test111
+        Apphud.start(apiKey: "")
         let idfv = UIDevice.current.identifierForVendor?.uuidString ?? ""
         Apphud.setDeviceIdentifiers(idfa: nil, idfv: idfv)
+
+        let hasCompletedOnboarding = UserDefaults.standard.bool(
+            forKey: StorageKeys.hasCompletedOnboarding
+        )
 
         let window = UIWindow(windowScene: windowScene)
         window.overrideUserInterfaceStyle = .dark
         window.backgroundColor = BasePalitColors.background
 
-        let splashVC = SplashViewController()
+        let splashVC = SplashViewController(waitForBackendData: !hasCompletedOnboarding)
         splashVC.onFinish = { [weak self] in
-            self?.showMainFlow()
+            self?.routeAfterSplash()
         }
 
         window.rootViewController = splashVC
         window.makeKeyAndVisible()
         self.window = window
+    }
+
+    private func routeAfterSplash() {
+        let hasCompletedOnboarding = UserDefaults.standard.bool(
+            forKey: StorageKeys.hasCompletedOnboarding
+        )
+
+        if hasCompletedOnboarding {
+            showMainFlow()
+        } else {
+            showOnboardingFlow()
+        }
+    }
+
+    private func showOnboardingFlow() {
+        guard let window = window else { return }
+
+        let onboardingVC = OnboardingVC()
+        onboardingVC.onbordingFinishedHandler = { [weak self] in
+            UserDefaults.standard.set(true, forKey: StorageKeys.hasCompletedOnboarding)
+            self?.showMainFlow()
+        }
+
+        setRootViewController(onboardingVC, in: window)
     }
 
     private func showMainFlow() {
@@ -59,7 +91,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             image: "bolt",
             selectedImage: "bolt.fill"
         )
-        
+
         let sixthNav = makeNav(
             root: SettingsVC(),
             title: "",
@@ -79,8 +111,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         tabBarController.tabBar.barTintColor = BasePalitColors.background
         tabBarController.tabBar.isTranslucent = false
 
+        setRootViewController(tabBarController, in: window)
+    }
+
+    private func setRootViewController(_ viewController: UIViewController, in window: UIWindow) {
         UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve) {
-            window.rootViewController = tabBarController
+            window.rootViewController = viewController
         }
     }
 
