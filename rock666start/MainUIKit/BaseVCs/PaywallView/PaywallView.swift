@@ -320,6 +320,12 @@ final class PaywallView: UIView {
                 case .error:
                     self?.hideLoadingIndicator()
                 case .paid, .restoredOld:
+                    AppsFlyerAdapter.shared.track(
+                        price: 8,
+                        currency: "USD",
+                        productId: productIdentifier
+                    )
+                    
                     self?.purchasedHandler?()
                     self?.hideLoadingIndicator()
                     self?.onPaywallClosedHandler?()

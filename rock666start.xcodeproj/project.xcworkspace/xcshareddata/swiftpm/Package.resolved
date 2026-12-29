@@ -1,5 +1,5 @@
 {
-  "originHash" : "59a05a945c2baebc1e1a696591de173abd62a91ea98f3a3ec6c97efe11e94fd9",
+  "originHash" : "ff53e36dfa4b571da295a0a3e668cc36b563756b9fde8ba314a931995c2abe95",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "a4d2b93384cc67fa6a853465ff345be6f84b0a72",
         "version" : "3.6.2"
+      }
+    },
+    {
+      "identity" : "appsflyerframework-dynamic",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AppsFlyerSDK/AppsFlyerFramework-Dynamic",
+      "state" : {
+        "revision" : "bd896d9e4bec871c9ab4aeea82d0fa0a42e665f8",
+        "version" : "7.1.0"
       }
     },
     {

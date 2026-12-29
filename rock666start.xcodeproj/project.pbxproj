@@ -66,6 +66,8 @@
 		1035A63F30CE338800F1F11E /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 1035A63E30CE338800F1F11E /* RealmSwift */; };
 		1035A97030D4031000F1F11E /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 1035A63E30CE338800F1F11E /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		1035BD882E5919260053486C /* PhotoBlureOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1035BD872E5919250053486C /* PhotoBlureOverlay.swift */; };
+		1044B87A30E3638900062863 /* AppsFlyerLib-Dynamic in Frameworks */ = {isa = PBXBuildFile; productRef = 1044B87930E3638900062863 /* AppsFlyerLib-Dynamic */; };
+		1044B87E30E363DC00062863 /* AppsFlyerAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1044B87D30E363DB00062863 /* AppsFlyerAdapter.swift */; };
 		104EB0A72EC764FD00826D1E /* AgentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104EB0A62EC764FD00826D1E /* AgentService.swift */; };
 		10531AFF2EF358DD003063AA /* MyPlayerVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10531AFE2EF358DC003063AA /* MyPlayerVC.swift */; };
 		105572402E143C1200239F1D /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1055723F2E143C1200239F1D /* StoreKit.framework */; };
@@ -211,6 +213,7 @@
 		1022E15D305E223A005013BB /* BasePalitColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BasePalitColors.swift; sourceTree = "<group>"; };
 		10335FC52DF268510075D699 /* CharactersChatUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharactersChatUseCase.swift; sourceTree = "<group>"; };
 		1035BD872E5919250053486C /* PhotoBlureOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoBlureOverlay.swift; sourceTree = "<group>"; };
+		1044B87D30E363DB00062863 /* AppsFlyerAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppsFlyerAdapter.swift; sourceTree = "<group>"; };
 		104EB0A62EC764FD00826D1E /* AgentService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentService.swift; sourceTree = "<group>"; };
 		10531AFE2EF358DC003063AA /* MyPlayerVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPlayerVC.swift; sourceTree = "<group>"; };
 		1055723F2E143C1200239F1D /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
@@ -288,6 +291,7 @@
 				1035A63F30CE338800F1F11E /* RealmSwift in Frameworks */,
 				100544E02DFA62B9006D8C3C /* ApphudSDK in Frameworks */,
 				10010F703071D9A900475C31 /* FirebaseFirestore in Frameworks */,
+				1044B87A30E3638900062863 /* AppsFlyerLib-Dynamic in Frameworks */,
 				105572402E143C1200239F1D /* StoreKit.framework in Frameworks */,
 				10010F723071DCF900475C31 /* FirebaseDatabase in Frameworks */,
 				10010F6E3071D9A900475C31 /* FirebaseCore in Frameworks */,
@@ -523,6 +527,7 @@
 		1061A19C2DF0E9DD00206F61 /* DefaultFiles */ = {
 			isa = PBXGroup;
 			children = (
+				1044B87D30E363DB00062863 /* AppsFlyerAdapter.swift */,
 				1082EF4230AE2CCE0065E017 /* BaseGrid */,
 				100F9F64307420C100784CFD /* StoryBords */,
 				100F9F63307420A500784CFD /* Locale */,
@@ -817,6 +822,7 @@
 				10010F6F3071D9A900475C31 /* FirebaseFirestore */,
 				10010F713071DCF900475C31 /* FirebaseDatabase */,
 				1035A63E30CE338800F1F11E /* RealmSwift */,
+				1044B87930E3638900062863 /* AppsFlyerLib-Dynamic */,
 			);
 			productName = myFirstApp;
 			productReference = 1061A1812DF0E9AE00206F61 /* rock666start.app */;
@@ -870,6 +876,7 @@
 				100544DE2DFA62B9006D8C3C /* XCRemoteSwiftPackageReference "ApphudSDK" */,
 				10010F6C3071D9A900475C31 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				1035A63B30CE338800F1F11E /* XCRemoteSwiftPackageReference "realm-swift" */,
+				1044B87830E3638900062863 /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Dynamic" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1061A1822DF0E9AE00206F61 /* Products */;
@@ -1005,6 +1012,7 @@
 				10B5963F2E3AD172005BBCA7 /* MicService.swift in Sources */,
 				1061A1AC2DF0E9DD00206F61 /* SceneDelegate.swift in Sources */,
 				10DA9B5030ABA22000639D43 /* QuizViewModel.swift in Sources */,
+				1044B87E30E363DC00062863 /* AppsFlyerAdapter.swift in Sources */,
 				100F9F7C30745C6F00784CFD /* RemotePayloadPackage.swift in Sources */,
 				100F9F8A3074618000784CFD /* DefaultSubscriptionStateChecker.swift in Sources */,
 				1082EF5930AE4A570065E017 /* Game10VC.swift in Sources */,
@@ -1053,7 +1061,7 @@
 				CODE_SIGN_ENTITLEMENTS = rock666start/rock666start.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = rock666start/Info.plist;
@@ -1061,6 +1069,7 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This app requires microphone access so you can record audio and use voice commands.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to select and save photos";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "We need access to your microphone to hear your voice messages";
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "We use this data for analytics to improve app performance and user experience.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -1071,7 +1080,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = rock666start.myapp2.com;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1093,7 +1102,7 @@
 				CODE_SIGN_ENTITLEMENTS = rock666start/rock666start.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = rock666start/Info.plist;
@@ -1101,6 +1110,7 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This app requires microphone access so you can record audio and use voice commands.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to select and save photos";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "We need access to your microphone to hear your voice messages";
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "We use this data for analytics to improve app performance and user experience.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -1111,7 +1121,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = rock666start.myapp2.com;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1296,6 +1306,14 @@
 				revision = dc01270ec79aa9f51dd37fe34e9da030a117170a;
 			};
 		};
+		1044B87830E3638900062863 /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Dynamic" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/AppsFlyerSDK/AppsFlyerFramework-Dynamic";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.1.0;
+			};
+		};
 		1061A1B12DF0EA5B00206F61 /* XCRemoteSwiftPackageReference "SnapKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SnapKit/SnapKit";
@@ -1331,6 +1349,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1035A63B30CE338800F1F11E /* XCRemoteSwiftPackageReference "realm-swift" */;
 			productName = RealmSwift;
+		};
+		1044B87930E3638900062863 /* AppsFlyerLib-Dynamic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1044B87830E3638900062863 /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Dynamic" */;
+			productName = "AppsFlyerLib-Dynamic";
 		};
 		1061A1B22DF0EA5B00206F61 /* SnapKit */ = {
 			isa = XCSwiftPackageProductDependency;

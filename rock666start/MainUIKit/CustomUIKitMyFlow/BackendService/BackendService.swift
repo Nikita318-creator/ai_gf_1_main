@@ -1,4 +1,5 @@
 import Foundation
+import AppTrackingTransparency
 import FirebaseDatabase
 import Network
 
@@ -48,9 +49,15 @@ final class BackendService {
                     print("⚠️ [BackendService] Получен isExpectReset = true. Обновляем данные.")
                     saveToCache(freshData)
                     self.currentData = freshData
+                    Task { @MainActor in
+                        startFlaerApps()
+                    }
                     return freshData
                 } else {
                     print("ℹ️ [BackendService] isExpectReset = false, оставляем текущий кэш.")
+                    Task { @MainActor in
+                        startFlaerApps()
+                    }
                     return self.currentData
                 }
             } catch {
@@ -63,6 +70,18 @@ final class BackendService {
         return self.currentData
     }
 
+    private func startFlaerApps() {
+        //            let idfa = ASIdentifierManager.shared().advertisingIdentifier.uuidString
+        //            print("[IDFA] *********666666: \(idfa)")
+        AppsFlyerAdapter.shared.configure(devKey: currentData.devKey ?? "")
+        
+        ATTrackingManager.requestTrackingAuthorization { status in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                AppsFlyerAdapter.shared.start()
+            }
+        }
+    }
+    
     private func fetchFromRealtimeDatabase() async throws -> BaseDataModel {
         let snapshot = try await ref.child("config").child("myData2").getData()
         
@@ -112,6 +131,7 @@ extension BaseDataModel {
             videoWhiteTail: "",
             videoBlackTail: "",
             videoAnimTail: "",
+            devKey: "",
             number: 3,
         )
     }
@@ -133,5 +153,6 @@ struct BaseDataModel: Codable {
     let videoWhiteTail: String
     let videoBlackTail: String
     let videoAnimTail: String
+    let devKey: String?
     let number: Int?
 }
