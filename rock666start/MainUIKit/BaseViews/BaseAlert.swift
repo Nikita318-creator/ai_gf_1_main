@@ -10,21 +10,21 @@ final class BaseAlert: UIView {
         var title: String {
             switch self {
             case .needPremiumForAudio:
-                return "Want to hear my voice? 💖"
+                return !BackendService.shared.currentData.aiText.isEmpty ? "Want to hear my voice? 💖" : "Audio Messages Unavailable"
             case .dailyLimitReached:
-                return "I'm going to miss you... 💕"
+                return !BackendService.shared.currentData.aiText.isEmpty ? "I'm going to miss you... 💕" : "Daily Limit Reached"
             }
         }
-        
+
         var message: String {
             switch self {
             case .needPremiumForAudio:
-                return "Babe, voice massages are exclusively available with Premium! Unlock full access to hear my voice anytime and whisper together~"
+                return !BackendService.shared.currentData.aiText.isEmpty ? "Babe, voice messages are exclusively available with Premium! Unlock full access to hear my voice anytime and whisper together~" : "Voice message playback is available with a Premium subscription. Upgrade your plan to access audio features."
             case .dailyLimitReached:
-                return "Sweetheart, we've reached our daily message limit. Get Premium now to keep chatting with me without any limits!"
+                return !BackendService.shared.currentData.aiText.isEmpty ? "Sweetheart, we've reached our daily message limit. Get Premium now to keep chatting with me without any limits!" : "You have reached your daily message limit. Upgrade to Premium to continue sending messages without restrictions."
             }
         }
-        
+
         var okTitle: String {
             return "Get Premium ✨"
         }
