@@ -1,4 +1,5 @@
 import ApphudSDK
+import StoreKit
 
 final class DefaultTransactionExecutionEngine: TransactionExecuting {
     private let stateChecker: SubscriptionStateChecking
@@ -7,19 +8,18 @@ final class DefaultTransactionExecutionEngine: TransactionExecuting {
         self.stateChecker = stateChecker
     }
     
-    func executePurchase(for product: ApphudProduct, completion: @escaping (FeatureAccessResult) -> Void) {
+    func executePurchase(for product: Product, completion: @escaping (FeatureAccessResult) -> Void) {
         Task { @MainActor in
-            Apphud.purchase(product) { result in
-                if result.error != nil {
-                    completion(.error)
-                    return
-                }
-                
-                if result.transaction != nil {
-                    completion(.paid)
-                } else {
-                    completion(.error)
-                }
+            let result = await Apphud.purchase(product)
+            if result.error != nil {
+                completion(.error)
+                return
+            }
+            
+            if result.transaction != nil {
+                completion(.paid)
+            } else {
+                completion(.error)
             }
         }
     }

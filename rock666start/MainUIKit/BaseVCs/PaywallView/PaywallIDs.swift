@@ -1,4 +1,4 @@
 enum PaywallIDs {
-    static let small = "com.ostap.aigirlfriend.app.Week"
-    static let big = "com.ostap.aigirlfriend.app.year"
+    static let small = "rock666start.myapp2.com.www"
+    static let big = "rock666start.myapp2.com.yyy"
 }

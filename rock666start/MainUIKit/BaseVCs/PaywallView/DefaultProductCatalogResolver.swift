@@ -1,14 +1,12 @@
 import ApphudSDK
+import StoreKit
 
 final class DefaultProductCatalogResolver: ProductCatalogProviding {
-    
-    func resolveAvailableProducts() async -> [ApphudProduct] {
-        let placements = await Apphud.placements(maxAttempts: 3)
-        guard let primaryPlacement = placements.first,
-              let targetPaywall = primaryPlacement.paywall,
-              !targetPaywall.products.isEmpty else {
+    func resolveAvailableProducts() async -> [Product] {
+        do {
+            return try await Apphud.fetchProducts()
+        } catch {
             return []
         }
-        return targetPaywall.products
     }
 }

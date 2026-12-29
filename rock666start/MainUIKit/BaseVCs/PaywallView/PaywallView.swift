@@ -1,4 +1,5 @@
 import UIKit
+import StoreKit
 import SnapKit
 
 final class PaywallView: UIView {
@@ -19,6 +20,8 @@ final class PaywallView: UIView {
             updateSelectionState()
         }
     }
+    
+    private let gradientLayer = CAGradientLayer()
     
     // MARK: - UI Elements
     
@@ -150,7 +153,7 @@ final class PaywallView: UIView {
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        applyGradientOverlay()
+        gradientLayer.frame = gradientOverlayView.bounds
     }
     
     // MARK: - Setup Methods
@@ -167,6 +170,14 @@ final class PaywallView: UIView {
         addSubview(continueButton)
         addSubview(bottomLinksStackView)
         addSubview(loadingIndicator)
+        
+        gradientLayer.colors = [
+            UIColor.clear.cgColor,
+            UIColor.black.withAlphaComponent(0.6).cgColor,
+            UIColor.black.withAlphaComponent(0.95).cgColor
+        ]
+        gradientLayer.locations = [0.0, 0.4, 1.0]
+        gradientOverlayView.layer.addSublayer(gradientLayer)
         
         backgroundImageView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -228,20 +239,11 @@ final class PaywallView: UIView {
         yearlyCard.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(yearlyCardTapped)))
     }
     
-    private func applyGradientOverlay() {
-        gradientOverlayView.layer.sublayers?.forEach { $0.removeFromSuperlayer() }
-        let gradient = CAGradientLayer()
-        gradient.frame = gradientOverlayView.bounds
-        gradient.colors = [
-            UIColor.clear.cgColor,
-            UIColor.black.withAlphaComponent(0.6).cgColor,
-            UIColor.black.withAlphaComponent(0.95).cgColor
-        ]
-        gradient.locations = [0.0, 0.4, 1.0]
-        gradientOverlayView.layer.addSublayer(gradient)
-    }
-    
     // MARK: - Price Fetching
+    
+    func refreshPrices() {
+        configurePrices()
+    }
     
     private func configurePrices() {
         let weeklyPrice = getPrice(for: PaywallIDs.small) ?? "--"
@@ -252,10 +254,10 @@ final class PaywallView: UIView {
     }
     
     private func getPrice(for currentProductId: String) -> String? {
-        if let product = AppHudAdapter.shared.getProducts().first(where: { $0.productId == currentProductId }) {
-            return product.skProduct?.extractPriceValue()
+        guard let product = AppHudAdapter.shared.getProducts().first(where: { $0.id == currentProductId }) else {
+            return nil
         }
-        return nil
+        return product.displayPrice
     }
     
     // MARK: - Selection State

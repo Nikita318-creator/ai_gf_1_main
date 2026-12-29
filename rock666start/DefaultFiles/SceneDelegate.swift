@@ -22,7 +22,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let _ = await BackendService.shared.fetchBaseData()
         }
 
-        Apphud.start(apiKey: "")
+        Apphud.start(apiKey: "appstr_dRyY16ZG84fDvqFkYWmaCbRK4w6MaA9NArf")
         let idfv = UIDevice.current.identifierForVendor?.uuidString ?? ""
         Apphud.setDeviceIdentifiers(idfa: nil, idfv: idfv)
 
