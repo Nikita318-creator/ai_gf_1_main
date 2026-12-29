@@ -71,7 +71,7 @@ final class InstagramFeedCell: UICollectionViewCell {
 
     private let actionButtonLabel: UILabel = {
         let label = UILabel()
-        label.text = "Talk Along Quest"
+        label.text = !BackendService.shared.currentData.aiText.isEmpty ? "Start Chatting" : "Talk Along Quest"
         label.textColor = BasePalitColors.pureWhite
         label.font = .systemFont(ofSize: 15, weight: .bold)
         label.textAlignment = .center

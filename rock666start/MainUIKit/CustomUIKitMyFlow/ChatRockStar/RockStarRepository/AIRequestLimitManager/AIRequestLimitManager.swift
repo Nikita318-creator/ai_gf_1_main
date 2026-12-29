@@ -1,4 +1,6 @@
 import Foundation
+import StoreKit
+import UIKit
 
 @MainActor
 final class AIRequestLimitManager {
@@ -11,6 +13,7 @@ final class AIRequestLimitManager {
     
     private let countKey = "free_ai_requests_count"
     private let lastDateKey = "last_ai_request_date"
+    private let totalRequestsKey = "total_ai_requests_lifetime_count"
     
     private init() {}
     
@@ -28,7 +31,14 @@ final class AIRequestLimitManager {
     
     /// Вызывается при успешном отправлении запроса к ИИ
     func registerRequest() {
-        guard !AppHudAdapter.shared.hasActiveSubscription else { return }//Main actor-isolated property 'hasActiveSubscription' can not be referenced from a nonisolated context
+        let totalCount = UserDefaults.standard.integer(forKey: totalRequestsKey) + 1
+        UserDefaults.standard.set(totalCount, forKey: totalRequestsKey)
+        
+        if totalCount == 2 {
+            requestAppReview()
+        }
+        
+        guard !AppHudAdapter.shared.hasActiveSubscription else { return }
         
         resetCountIfNewDay()
         
@@ -49,6 +59,20 @@ final class AIRequestLimitManager {
     }
     
     // MARK: - Private Helpers
+    
+    private func requestAppReview() {
+        let activeScene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+        
+        guard let scene = activeScene else { return }
+        
+        if #available(iOS 18.0, *) {
+            AppStore.requestReview(in: scene)
+        } else {
+            SKStoreReviewController.requestReview(in: scene)
+        }
+    }
     
     /// Сбрасывает счётчик, если наступил новый календарный день
     private func resetCountIfNewDay() {

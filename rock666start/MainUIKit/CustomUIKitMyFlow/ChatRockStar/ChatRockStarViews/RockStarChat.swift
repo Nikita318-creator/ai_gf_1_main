@@ -424,6 +424,7 @@ extension RockStarChat: UITableViewDelegate, UITableViewDataSource {
             }
             
             reusableCell.openPaywallHandler = { [weak self] in
+                
                 self?.displaySubscriptionPaywall()
             }
             

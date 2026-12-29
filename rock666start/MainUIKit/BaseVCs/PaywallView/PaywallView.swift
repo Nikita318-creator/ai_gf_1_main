@@ -288,8 +288,8 @@ final class PaywallView: UIView {
     }
     
     @objc private func closeTapped() {
-        self.removeFromSuperview()
         onPaywallClosedHandler?()
+        self.removeFromSuperview()
     }
     
     @objc private func continueTapped() {

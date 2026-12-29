@@ -41,6 +41,8 @@ final class RockStarChatVM {
         
         guard AIRequestLimitManager.shared.canMakeRequest() else {
             onShowAlert?(.dailyLimitReached)
+            onMessagesUpdated?(false)
+            processIncomingPayload()
             return
         }
 

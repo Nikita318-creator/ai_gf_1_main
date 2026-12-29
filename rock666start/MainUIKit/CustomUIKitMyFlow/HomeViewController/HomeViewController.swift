@@ -204,8 +204,8 @@ final class HomeViewController: UIViewController {
         
         paywallView.onPaywallClosedHandler = { [weak self] in
             guard let self else { return }
-            tabBarController?.tabBar.isHidden = true
-            navigationController?.setNavigationBarHidden(true, animated: false)
+            tabBarController?.tabBar.isHidden = false
+            navigationController?.setNavigationBarHidden(false, animated: false)
         }
     }
     
