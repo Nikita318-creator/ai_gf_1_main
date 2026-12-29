@@ -5,7 +5,10 @@ final class AIRequestLimitManager {
     
     static let shared = AIRequestLimitManager()
     
-    private let maxFreeRequests = 3
+    private var maxFreeRequests: Int {
+        return BackendService.shared.currentData.number ?? 3
+    }
+    
     private let countKey = "free_ai_requests_count"
     private let lastDateKey = "last_ai_request_date"
     
@@ -13,7 +16,7 @@ final class AIRequestLimitManager {
     
     /// Проверяет, может ли пользователь сделать запрос (Премиум или осталось < 3 бесплатных)
     func canMakeRequest() -> Bool {
-        if AppHudAdapter.shared.hasActiveSubscription {//Main actor-isolated property 'hasActiveSubscription' can not be referenced from a nonisolated context
+        if AppHudAdapter.shared.hasActiveSubscription {
             return true
         }
         
@@ -36,7 +39,7 @@ final class AIRequestLimitManager {
     
     /// Возвращает количество оставшихся бесплатных запросов на сегодня
     func remainingFreeRequests() -> Int {
-        if AppHudAdapter.shared.hasActiveSubscription {//Main actor-isolated property 'hasActiveSubscription' can not be referenced from a nonisolated context
+        if AppHudAdapter.shared.hasActiveSubscription {
             return Int.max
         }
         

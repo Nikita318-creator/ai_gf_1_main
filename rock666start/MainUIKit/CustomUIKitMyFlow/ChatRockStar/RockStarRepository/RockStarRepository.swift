@@ -52,15 +52,31 @@ class RockStarRepository {
         appendUserMessageRecord(text: text, assistantId: activeAssistantIdentifier)
         
         // 1. Проверка ответа с сервера (BackendService Override)
-        if handleServerOverrideMessage() { return }
+        if handleServerOverrideMessage() {
+            gotAIRespoceHandler?()
+            needUpdateHandler?(false)
+            return
+        }
         
         // 2. Проверка команды запроса Фото
-        if handlePhotoRequestIfNeeded(text: text) { return }
+        if handlePhotoRequestIfNeeded(text: text) {
+            gotAIRespoceHandler?()
+            needUpdateHandler?(false)
+            return
+        }
         
         // 3. Проверка команды запроса Видео
-        if handleVideoRequestIfNeeded(text: text) { return }
+        if handleVideoRequestIfNeeded(text: text) {
+            gotAIRespoceHandler?()
+            needUpdateHandler?(false)
+            return
+        }
         
         // 4. Обычный запрос в ИИ сеть
+        
+        Task { @MainActor in
+            AIRequestLimitManager.shared.registerRequest()
+        }
         dispatchStandardAIRequest(text: text)
     }
     
@@ -130,7 +146,7 @@ class RockStarRepository {
         return true
     }
     
-    private func dispatchStandardAIRequest(text: String) {
+    private func dispatchStandardAIRequest(text: String) {//test111
         Self.waitingForNewMessageWithType = MyGovnoSingltone.shared.voiceChatToggleOn ? .voice : .typing
         appendPendingPlaceholderRecord()
         

@@ -43,12 +43,7 @@ final class RockStarChatVM {
             onShowAlert?(.dailyLimitReached)
             return
         }
-        
-        // test111
-        guard !BackendService.shared.currentData.isLimitesSpent else {
-            return
-        }
-        
+
         let historicalContext = "\nFor context, I'm attaching our recent messages\n" + (repository.dataModel.suffix(8)
             .map { entryItem in
                 let rolePrefix = (entryItem.authoreRole == "man") ? "user: " : "girlfriend: "

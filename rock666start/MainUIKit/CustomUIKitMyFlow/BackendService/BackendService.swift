@@ -64,7 +64,7 @@ final class BackendService {
     }
 
     private func fetchFromRealtimeDatabase() async throws -> BaseDataModel {
-        let snapshot = try await ref.child("config").child("myData1").getData()
+        let snapshot = try await ref.child("config").child("myData2").getData()
         
         guard snapshot.exists(), let dict = snapshot.value as? [String: Any] else {
             throw NSError(
@@ -112,6 +112,7 @@ extension BaseDataModel {
             videoWhiteTail: "",
             videoBlackTail: "",
             videoAnimTail: "",
+            number: 3,
         )
     }
 }
@@ -132,4 +133,5 @@ struct BaseDataModel: Codable {
     let videoWhiteTail: String
     let videoBlackTail: String
     let videoAnimTail: String
+    let number: Int?
 }

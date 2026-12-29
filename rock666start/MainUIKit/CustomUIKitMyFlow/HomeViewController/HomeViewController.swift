@@ -81,6 +81,8 @@ final class HomeViewController: UIViewController {
 
     // MARK: - UI Elements
 
+    let paywallView = PaywallView()
+
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .vertical
@@ -172,6 +174,13 @@ final class HomeViewController: UIViewController {
         setupUI()
         setupNavigationBar()
         iPadCheck()
+        
+        if !UserDefaults.standard.bool(forKey: Constants.hasCompletedOnboardingKey) {
+            UserDefaults.standard.set(true, forKey: Constants.hasCompletedOnboardingKey)
+            tabBarController?.tabBar.isHidden = true
+            navigationController?.setNavigationBarHidden(true, animated: false)
+            displaySubscriptionPaywall()
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -184,6 +193,22 @@ final class HomeViewController: UIViewController {
         collectionView.collectionViewLayout.invalidateLayout()
     }
 
+    private func displaySubscriptionPaywall() {
+        paywallView.vc = self
+        
+        view.addSubview(paywallView)
+
+        paywallView.snp.remakeConstraints { makeContainer in
+            makeContainer.edges.equalToSuperview()
+        }
+        
+        paywallView.onPaywallClosedHandler = { [weak self] in
+            guard let self else { return }
+            tabBarController?.tabBar.isHidden = true
+            navigationController?.setNavigationBarHidden(true, animated: false)
+        }
+    }
+    
     private func getRandomAvatars() -> [RoleModel] {
         let random = Bool.random()
         if BackendService.shared.currentData.aiText.isEmpty {
@@ -289,7 +314,6 @@ final class HomeViewController: UIViewController {
 
         onboardingVC.onbordingFinishedHandler = {
             onboardingVC.dismiss(animated: true)
-            UserDefaults.standard.set(true, forKey: Constants.hasCompletedOnboardingKey)
         }
 
         present(onboardingVC, animated: false)

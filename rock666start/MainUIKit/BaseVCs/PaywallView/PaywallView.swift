@@ -29,7 +29,7 @@ final class PaywallView: UIView {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
-        imageView.image = UIImage(named: "icon12")
+        imageView.image = UIImage(named: !BackendService.shared.currentData.aiText.isEmpty ? "icon114" : "icon12")
         return imageView
     }()
     
@@ -50,7 +50,7 @@ final class PaywallView: UIView {
     
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.text = "Meet Your AI Soulmate"
+        label.text = "Unlock Deeper Interactions"
         label.font = .systemFont(ofSize: 28, weight: .bold)
         label.textColor = .white
         label.textAlignment = .center
@@ -60,7 +60,7 @@ final class PaywallView: UIView {
     
     private let subtitleLabel: UILabel = {
         let label = UILabel()
-        label.text = "Unlimited chats, voice messages & photos"
+        label.text = "Unlimited chats and media — go as deep as you like"
         label.font = .systemFont(ofSize: 15, weight: .medium)
         label.textColor = UIColor.white.withAlphaComponent(0.8)
         label.textAlignment = .center
@@ -82,7 +82,7 @@ final class PaywallView: UIView {
     private lazy var cardsStackView: UIStackView = {
         let stackView = UIStackView(arrangedSubviews: [weeklyCard, yearlyCard])
         stackView.axis = .vertical
-        stackView.spacing = 12
+        stackView.spacing = 18
         stackView.distribution = .fillEqually
         return stackView
     }()
@@ -210,11 +210,11 @@ final class PaywallView: UIView {
         }
         
         weeklyCard.snp.makeConstraints { make in
-            make.height.equalTo(64)
+            make.height.equalTo(72)
         }
         
         subtitleLabel.snp.makeConstraints { make in
-            make.bottom.equalTo(cardsStackView.snp.top).offset(-24)
+            make.bottom.equalTo(cardsStackView.snp.top).offset(-28)
             make.leading.trailing.equalToSuperview().inset(24)
         }
         
@@ -246,18 +246,28 @@ final class PaywallView: UIView {
     }
     
     private func configurePrices() {
-        let weeklyPrice = getPrice(for: PaywallIDs.small) ?? "--"
-        let yearlyPrice = getPrice(for: PaywallIDs.big) ?? "--"
+        let weeklyProduct = getProduct(for: PaywallIDs.small)
+        let yearlyProduct = getProduct(for: PaywallIDs.big)
         
-        weeklyCard.setPrice("\(weeklyPrice) / week")
-        yearlyCard.setPrice("\(yearlyPrice) / year")
+        let weeklyPrice = weeklyProduct?.displayPrice ?? "--"
+        let yearlyPrice = yearlyProduct?.displayPrice ?? "--"
+        
+        weeklyCard.setPrice(mainPrice: "\(weeklyPrice)", period: "/ week", equivalentPerWeek: nil)
+        
+        let yearlyPerWeekText: String?
+        if let yearlyProduct {
+            let perWeekDecimal = yearlyProduct.price / Decimal(52)
+            let formattedPerWeek = yearlyProduct.priceFormatStyle.format(perWeekDecimal)
+            yearlyPerWeekText = "Just \(formattedPerWeek) / week"
+        } else {
+            yearlyPerWeekText = nil
+        }
+        
+        yearlyCard.setPrice(mainPrice: "\(yearlyPrice)", period: "/ year", equivalentPerWeek: yearlyPerWeekText)
     }
     
-    private func getPrice(for currentProductId: String) -> String? {
-        guard let product = AppHudAdapter.shared.getProducts().first(where: { $0.id == currentProductId }) else {
-            return nil
-        }
-        return product.displayPrice
+    private func getProduct(for currentProductId: String) -> Product? {
+        AppHudAdapter.shared.getProducts().first(where: { $0.id == currentProductId })
     }
     
     // MARK: - Selection State
@@ -350,17 +360,37 @@ final class PaywallView: UIView {
 
 private final class SubscriptionCardView: UIView {
     
-    private let titleLabel: UILabel = {
+    private let cardContainerView: UIView = {
+        let view = UIView()
+        view.backgroundColor = UIColor.white.withAlphaComponent(0.12)
+        view.layer.cornerRadius = 16
+        view.layer.borderWidth = 2
+        view.layer.borderColor = UIColor.clear.cgColor
+        return view
+    }()
+    
+    private let titleBadgeLabel: UILabel = {
         let label = UILabel()
-        label.font = .systemFont(ofSize: 16, weight: .bold)
+        label.font = .systemFont(ofSize: 11, weight: .bold)
+        label.textColor = .white
+        label.backgroundColor = UIColor.black.withAlphaComponent(0.9)
+        label.textAlignment = .center
+        label.layer.cornerRadius = 6
+        label.clipsToBounds = true
+        return label
+    }()
+    
+    private let mainPriceLabel: UILabel = {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 22, weight: .bold)
         label.textColor = .white
         return label
     }()
     
-    private let priceLabel: UILabel = {
+    private let periodLabel: UILabel = {
         let label = UILabel()
         label.font = .systemFont(ofSize: 14, weight: .medium)
-        label.textColor = UIColor.white.withAlphaComponent(0.8)
+        label.textColor = UIColor.white.withAlphaComponent(0.75)
         return label
     }()
     
@@ -375,17 +405,34 @@ private final class SubscriptionCardView: UIView {
         return label
     }()
     
-    private lazy var textStackView: UIStackView = {
-        let stack = UIStackView(arrangedSubviews: [titleLabel, priceLabel])
+    private let equivalentPerWeekLabel: UILabel = {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 13, weight: .semibold)
+        label.textColor = UIColor(red: 1.0, green: 0.8, blue: 0.0, alpha: 1.0) // Gold
+        label.textAlignment = .right
+        label.isHidden = true
+        return label
+    }()
+    
+    private lazy var leftPriceStackView: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [mainPriceLabel, periodLabel])
+        stack.axis = .horizontal
+        stack.spacing = 4
+        stack.alignment = .firstBaseline
+        return stack
+    }()
+    
+    private lazy var rightStackView: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [badgeLabel, equivalentPerWeekLabel])
         stack.axis = .vertical
-        stack.spacing = 2
-        stack.alignment = .leading
+        stack.spacing = 4
+        stack.alignment = .trailing
         return stack
     }()
     
     init(title: String, badgeText: String?) {
         super.init(frame: .zero)
-        titleLabel.text = title
+        titleBadgeLabel.text = "  \(title.uppercased())  "
         
         if let badgeText = badgeText {
             badgeLabel.text = "  \(badgeText)  "
@@ -402,37 +449,62 @@ private final class SubscriptionCardView: UIView {
     }
     
     private func setupUI() {
-        backgroundColor = UIColor.white.withAlphaComponent(0.12)
-        layer.cornerRadius = 16
-        layer.borderWidth = 2
-        layer.borderColor = UIColor.clear.cgColor
+        backgroundColor = .clear
+        clipsToBounds = false
         
-        addSubview(textStackView)
-        addSubview(badgeLabel)
+        addSubview(cardContainerView)
+        cardContainerView.addSubview(leftPriceStackView)
+        cardContainerView.addSubview(rightStackView)
+        addSubview(titleBadgeLabel)
         
-        textStackView.snp.makeConstraints { make in
-            make.centerY.equalToSuperview()
+        cardContainerView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        titleBadgeLabel.snp.makeConstraints { make in
+            make.leading.equalTo(cardContainerView.snp.leading).offset(14)
+            make.centerY.equalTo(cardContainerView.snp.top)
+            make.height.equalTo(20)
+        }
+        
+        leftPriceStackView.snp.makeConstraints { make in
+            make.centerY.equalToSuperview().offset(2)
             make.leading.equalToSuperview().offset(16)
         }
         
-        badgeLabel.snp.makeConstraints { make in
-            make.centerY.equalToSuperview()
+        rightStackView.snp.makeConstraints { make in
+            make.centerY.equalToSuperview().offset(2)
             make.trailing.equalToSuperview().inset(16)
-            make.height.equalTo(20)
+            make.leading.greaterThanOrEqualTo(leftPriceStackView.snp.trailing).offset(8)
+        }
+        
+        badgeLabel.snp.makeConstraints { make in
+            make.height.equalTo(18)
         }
     }
     
-    func setPrice(_ price: String) {
-        priceLabel.text = price
+    func setPrice(mainPrice: String, period: String, equivalentPerWeek: String?) {
+        mainPriceLabel.text = mainPrice
+        periodLabel.text = period
+        
+        if let equivalentPerWeek, !equivalentPerWeek.isEmpty {
+            equivalentPerWeekLabel.text = equivalentPerWeek
+            equivalentPerWeekLabel.isHidden = false
+        } else {
+            equivalentPerWeekLabel.text = nil
+            equivalentPerWeekLabel.isHidden = true
+        }
     }
     
     func setSelected(_ isSelected: Bool) {
         if isSelected {
-            layer.borderColor = UIColor.systemPink.cgColor
-            backgroundColor = UIColor.systemPink.withAlphaComponent(0.2)
+            cardContainerView.layer.borderColor = UIColor.systemPink.cgColor
+            cardContainerView.backgroundColor = UIColor.systemPink.withAlphaComponent(0.2)
+            titleBadgeLabel.textColor = .systemPink
         } else {
-            layer.borderColor = UIColor.clear.cgColor
-            backgroundColor = UIColor.white.withAlphaComponent(0.12)
+            cardContainerView.layer.borderColor = UIColor.clear.cgColor
+            cardContainerView.backgroundColor = UIColor.white.withAlphaComponent(0.12)
+            titleBadgeLabel.textColor = .white
         }
     }
 }

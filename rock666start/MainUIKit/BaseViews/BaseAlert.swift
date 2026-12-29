@@ -221,11 +221,14 @@ final class BaseAlert: UIView {
     
     @objc private func didTapCancel() {
         dismiss { [weak self] in
-            self?.onCancelAction?()
+            self?.onOkAction?()
         }
+//        dismiss { [weak self] in
+//            self?.onCancelAction?()
+//        }
     }
     
     @objc private func didTapOverlay() {
-        didTapCancel()
+//        didTapCancel()
     }
 }
